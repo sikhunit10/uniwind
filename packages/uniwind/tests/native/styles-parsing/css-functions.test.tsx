@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { PixelRatio } from 'react-native'
 import View from '../../../src/components/native/View'
+import { SCREEN_HEIGHT, SCREEN_WIDTH } from '../../consts'
 import { renderUniwind } from '../utils'
 
 describe('CSS Functions', () => {
@@ -38,6 +39,42 @@ describe('CSS Functions', () => {
 
         expect(getStylesFromId('calc-add').width).toBe(20)
         expect(getStylesFromId('calc-subtract').height).toBe(40)
+    })
+
+    test('screen units in font size', () => {
+        const { getStylesFromId } = renderUniwind(
+            <React.Fragment>
+                <View className="text-[min(24px,4vw)]" testID="font-size-min" />
+                <View className="text-[max(12px,2vh)]" testID="font-size-max" />
+                <View className="text-[calc(10px+1vw)]" testID="font-size-calc" />
+            </React.Fragment>,
+        )
+
+        expect(getStylesFromId('font-size-min').fontSize).toBeCloseTo(SCREEN_WIDTH * 0.04)
+        expect(getStylesFromId('font-size-max').fontSize).toBeCloseTo(SCREEN_HEIGHT * 0.02)
+        expect(getStylesFromId('font-size-calc').fontSize).toBeCloseTo(10 + SCREEN_WIDTH * 0.01)
+    })
+
+    test('screen units in border and outline width', () => {
+        const { getStylesFromId } = renderUniwind(
+            <React.Fragment>
+                <View className="border-[calc(1px+1vw)]" testID="border-calc" />
+                <View className="border-t-[min(10px,1vw)]" testID="border-top-min" />
+                <View className="outline-[calc(1px+1vw)]" testID="outline-calc" />
+            </React.Fragment>,
+        )
+
+        expect(getStylesFromId('border-calc').borderWidth).toBeCloseTo(1 + SCREEN_WIDTH * 0.01)
+        expect(getStylesFromId('border-top-min').borderTopWidth).toBeCloseTo(SCREEN_WIDTH * 0.01)
+        expect(getStylesFromId('outline-calc').outlineWidth).toBeCloseTo(1 + SCREEN_WIDTH * 0.01)
+    })
+
+    test('clamp with screen units in font size is dropped', () => {
+        const { getStylesFromId } = renderUniwind(
+            <View className="text-[clamp(10px,4vw,30px)]" testID="font-size-clamp" />,
+        )
+
+        expect(getStylesFromId('font-size-clamp').fontSize).toBeUndefined()
     })
 
     test('fontScale', () => {

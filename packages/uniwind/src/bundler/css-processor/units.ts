@@ -42,10 +42,8 @@ export class Units {
                     return this.processLength(length.value)
                 case 'percentage':
                     return `${length.value * 100}%`
-                default:
-                    this.logger.warn(`Unsupported length type - ${length.type}`)
-
-                    return length.value
+                case 'calc':
+                    return this.Processor.Functions.processCalc(length.value)
             }
         }
 
